@@ -1054,3 +1054,109 @@ function renderProspect(root){renderPlan(root,{title:'Prospecting',status:'First
  links:[['Prospects tab','https://docs.google.com/spreadsheets/d/1cZn3ybI3eXmo_KGGn_0vXkAQCRpmVdZvlIGjXTpUwhg'],["Zach's full sales map",'https://claude.ai/artifact/JW7s8MhXr3FUrwo2TCvAnn']]})}
 
 </script>
+
+<style>
+.atog{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:60;display:flex;gap:2px;padding:4px;border-radius:99px;background:#fff;box-shadow:0 4px 18px rgb(35 27 44/.12);font:600 13px Urbanist,system-ui,sans-serif}
+.atog button{border:0;background:none;padding:8px 16px;border-radius:99px;cursor:pointer;color:#55576b;font:inherit}
+.atog button[aria-selected="true"]{background:#7778ff;color:#fff}
+.av{position:fixed;inset:0;z-index:55;overflow:auto;background:#fdf8f8;font:500 14px Urbanist,system-ui,sans-serif;color:#09090b;display:none;padding:72px 16px 40px;box-sizing:border-box}
+.av.on{display:block}
+.av-w{max-width:1180px;margin:0 auto}
+.av h1{font-size:28px;margin:0 0 4px}.av .sub{color:#62647a;margin:0 0 18px}
+.av-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:16px}
+.av-k div{background:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 2px 10px rgb(35 27 44/.06)}.av-k b{display:block;font-size:24px}.av-k span{color:#62647a;font-size:12.5px}
+.av-f{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;align-items:center}
+.av-f button,.av-f select,.av-f input{font:inherit;border:1px solid #dcdde8;background:#fff;border-radius:99px;padding:7px 14px;cursor:pointer}
+.av-f button[aria-pressed="true"]{background:#14142a;color:#fff;border-color:#14142a}
+.av-d{background:#fff;border-radius:18px;margin-bottom:16px;box-shadow:0 2px 12px rgb(35 27 44/.06);overflow:hidden}
+.av-d h2{margin:0;padding:14px 18px;font-size:17px;display:flex;justify-content:space-between;border-bottom:1px solid #eeeef5}.av-d h2 span{color:#62647a;font-size:13px;font-weight:500}
+.av-t{width:100%;border-collapse:collapse}.av-t th{text-align:left;font-size:12px;color:#62647a;font-weight:600;padding:9px 12px;background:#fafaff}
+.av-t td{padding:10px 12px;border-top:1px solid #f0f0f6;vertical-align:top}.av-t td small{display:block;color:#62647a;font-size:12.5px;margin-top:2px}
+.av-t input[type=date]{font:inherit;font-size:13px;border:1px solid #dcdde8;border-radius:8px;padding:4px 6px}
+.st{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+.st-live{background:#dcf1e2;color:#1e7a3c}.st-built{background:#dde8fb;color:#1c5fd6}.st-paused{background:#fff1cc;color:#7a5a00}.st-plan{background:#eeeef5;color:#55576b}.st-wait{background:#fde2e0;color:#b03a2e}
+.late{color:#c0392b;font-weight:600}
+@media(max-width:760px){.av-t thead{display:none}.av-t tr{display:grid;grid-template-columns:1fr 1fr;padding:8px 4px;border-top:1px solid #f0f0f6}.av-t td{border:0;padding:4px 10px}.av-t td:first-child{grid-column:1/-1}}
+</style>
+<nav class="atog" role="tablist" aria-label="View"><button type="button" role="tab" id="tO" aria-selected="true">Orchestrator</button><button type="button" role="tab" id="tA" aria-selected="false">Automations</button></nav>
+<section class="av" id="av" aria-label="Automations tracker"><div class="av-w">
+<h1>Automations</h1><p class="sub">Every automation built or planned, by department. Set a target date and the go-live date; they're saved in this browser. Status as of 21 Dec 2026.</p>
+<div class="av-k" id="avk"></div>
+<div class="av-f" id="avf"></div>
+<div id="avl"></div>
+</div></section>
+<script>
+{
+const S={live:'Live',built:'Built · not on',paused:'Paused',plan:'Planned',wait:'Waiting on input'};
+const A=[
+['Sales · Zach','Lead capture','Meta lead forms → Bigin + lead sheets','Pabbly','live'],
+['Sales · Zach','Lead thank-you WhatsApp','Thank-you template to every lead, every 5 min (India + abroad)','n8n','live'],
+['Sales · Zach','Website form leads','Wix forms (Celebrity LP, Delhi, Mumbai) into Bigin','Wix · n8n','live'],
+['Sales · Zach','Agency filter','Flags agency leads vs brands, every 10 min','n8n · Claude','live'],
+['Sales · Zach','Lead research & scoring','Very High / High / Mid / Small potential, 12 PM + 5 PM Mon–Sat, cap 40','Claude task','live'],
+['Sales · Zach','Weekly prospecting','~100 new brands every Monday 6 AM','Claude task','live'],
+['Sales · Zach','Meeting briefs','Brand brief for the closer, 8 PM Sun–Fri','Claude task','live'],
+['Sales · Zach','Sales follow-up bot','Daily 4 PM follow-up screenshot request','n8n','live'],
+['Sales · Zach','6 PM daily review','Mail to Rohit, WhatsApp to Anamika, Himani, Uday','n8n','wait','Himani + Uday numbers'],
+['Sales · Zach','Speed to lead','Every new lead called within 15 min; 10:30 AM overnight list','n8n','paused','Send only to Swati + Jasleen'],
+['Sales · Zach','Daily call-notes summary','8 PM summary of calls without notes','n8n','paused','Same as above'],
+['Sales · Zach','Zach multi-agent workflow','Lead, Calling, Meeting, Deal, Report agents','n8n','built','Hourly run is off'],
+['Sales · Zach','Closer auto-assignment','Best free closer into Bigin "Meeting Done By"','n8n','plan'],
+['Sales · Zach','Pipeline within 24 h','Pipeline created after every Meeting Done','n8n','plan'],
+['Sales · Zach','70/90/100 NSH follow-up','Daily follow-up list for Sandhya, Uday, Ashish, Simmi','n8n · Sheet','plan'],
+['Sales · Zach','CEO revival','Message missed high-potential leads','n8n','plan'],
+['Sales · Zach','Weekly lost-reasons report','Monday 10 AM','n8n','plan'],
+['Sales · Zach','Quote approval','Price + celebrity approved before quote goes out','n8n','plan'],
+['Sales · Zach','AI calling agent','AI calls leads, notes interest and budget','Sarvam · n8n','plan'],
+['Sales · Zach','Apollo enrichment','Decision-maker contacts for high-potential leads','Apollo','wait','Apollo credits'],
+['Sales · Zach','Apify / EasyLeadz data','Scraping + phone data (points 13, 17, 19)','Apify · EasyLeadz','wait','Quote approval'],
+['Sales · Zach','Brand Lead Hunter','Brands in the news for celebrity pitches','n8n · Apollo','built'],
+['Sales · Zach','Client follow-up bot','Template + celebrity-news follow-ups to met leads','n8n','plan'],
+['Sales · Zach','WhatsApp poster follow-up','Personalised daily posters to leads','n8n · WhatsApp','plan'],
+['Sales · Zach','Cold email outreach','Bigin emails with open tracking','Bigin','plan'],
+['Operations','Head Review Log','Anamika\'s Head Review → sheet with outcome + closer, every 3 min','n8n · Claude','live'],
+['Operations','Operations agent','Bigin + WhatsApp agent','n8n','built','Credentials from senior'],
+['Operations','Contract bot','Sheet → WhatsApp details → AI draft → PDF','n8n','paused','Recipient numbers'],
+['Operations','Team calendar app','Multi-user calendar, admin panel, Android APK','App','plan'],
+['Operations','Hourly voice reporting app','Hourly voice updates, skipped-hour alerts','App','plan'],
+['Operations','Automation audit','Per-person questionnaire to find automation gaps','Vignesh team','plan'],
+['Accounts','Payment outstanding tracker','Contracts → dated outstandings, reminders, Zoho Books check','n8n','plan'],
+['Accounts','Tally → Zoho Books sync','Match invoices, draft missing ones','Composio','plan'],
+['Accounts','Attendance tally for salary','Punch machine + WhatsApp attendance','n8n','plan'],
+['HR','HR calling agent','AI calling for HR','n8n · Sarvam','plan'],
+['HR','Daily performance check','EOD WhatsApp report ask, performance to accounts','n8n · Claude','plan'],
+['Marketing','Marketing agent','Marketing data agent with its own sheet','n8n','built','Credentials from senior'],
+['Marketing','CAPI ↔ CRM feedback loop','Send Bigin quality back to Meta','n8n · Meta','plan'],
+['Marketing','SEO tracking','zoommantra.com rankings vs competitors','Claude','plan'],
+['Creative','Image generation automation','Brief → images (Higgsfield first)','n8n · Higgsfield','plan'],
+['Creative','Video generation automation','Brief → AI video','n8n · Higgsfield','plan'],
+['Editing','Video editing engine','Reference template → frame preview → final render','HyperFrames','built'],
+['Social media','Posting + trend analysis','Scheduling, calendars and trends across brands','Tool TBD','plan'],
+['MIS · Data','MIS agent','Reports agent with its own sheet','n8n','built','Credentials from senior'],
+['MIS · Data','Bigin → Supabase sync','All contacts, calls, meetings, pipelines every 15 min','n8n · Supabase','live'],
+['MIS · Data','Monthly storage report','Supabase storage to Vignesh, 1st of month','n8n','live'],
+['MIS · Data','Daily dashboard refresh','Reporting repo refresh, 10:33 AM daily','Claude task','live'],
+['MIS · Data','Daily Bigin contacts report','Contacts with meeting + pipeline flags','Claude task','live'],
+['MIS · Data','Watchdog','Alerts Vignesh if thank-you, scoring or sync stops','n8n','live'],
+['MIS · Data','Dashboard live from Supabase','Orchestrator reads Supabase directly','Vercel','plan'],
+['MIS · Data','Dashboard login screen','Keep the dashboard private','Vercel','plan','After Supabase link']
+];
+const KEY='zm-auto-dates-v1';let D={};try{D=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const today=new Date().toISOString().slice(0,10);
+let fs='all',fd='all';
+const deps=[...new Set(A.map(a=>a[0]))];
+function kpis(){const c=k=>A.filter(a=>a[4]===k).length;document.getElementById('avk').innerHTML=[['Total',A.length]].concat(Object.keys(S).map(k=>[S[k],c(k)])).concat([['Dated',A.filter(a=>(D[a[1]]||{}).t).length]]).map(([l,v])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}
+function filters(){document.getElementById('avf').innerHTML=['all'].concat(Object.keys(S)).map(k=>`<button type="button" data-s="${k}" aria-pressed="${fs===k}">${k==='all'?'All statuses':S[k]}</button>`).join('')+`<select id="avd" aria-label="Department"><option value="all">All departments</option>${deps.map(d=>`<option ${fd===d?'selected':''}>${esc(d)}</option>`).join('')}</select><button type="button" id="avx">Export CSV</button>`}
+function list(){document.getElementById('avl').innerHTML=deps.filter(d=>fd==='all'||fd===d).map(d=>{const r=A.filter(a=>a[0]===d&&(fs==='all'||a[4]===fs));if(!r.length)return'';return `<section class="av-d"><h2>${esc(d)}<span>${r.length} automation${r.length>1?'s':''}</span></h2><table class="av-t"><thead><tr><th>Automation</th><th>Tool</th><th>Status</th><th>Target date</th><th>Live on</th></tr></thead><tbody>${r.map(a=>{const v=D[a[1]]||{},late=v.t&&!v.l&&a[4]!=='live'&&v.t<today;return `<tr><td><b>${esc(a[1])}</b><small>${esc(a[2])}${a[5]?' · <i>Needs: '+esc(a[5])+'</i>':''}</small></td><td>${esc(a[3])}</td><td><span class="st st-${a[4]}">${S[a[4]]}</span></td><td><input type="date" data-n="${esc(a[1])}" data-f="t" value="${v.t||''}" aria-label="Target date for ${esc(a[1])}">${late?'<small class="late">Overdue</small>':''}</td><td><input type="date" data-n="${esc(a[1])}" data-f="l" value="${v.l||''}" aria-label="Live date for ${esc(a[1])}"></td></tr>`}).join('')}</tbody></table></section>`}).join('')}
+function all(){kpis();filters();list()}
+const av=document.getElementById('av');
+av.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){fs=b.dataset.s;all()}if(e.target.id==='avx'){const rows=[['Department','Automation','What it does','Tool','Status','Needs','Target date','Live on']].concat(A.map(a=>[a[0],a[1],a[2],a[3],S[a[4]],a[5]||'',(D[a[1]]||{}).t||'',(D[a[1]]||{}).l||'']));const csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n');const u=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));const l=document.createElement('a');l.href=u;l.download='ZoomMantra automations.csv';l.click();URL.revokeObjectURL(u)}});
+av.addEventListener('change',e=>{if(e.target.id==='avd'){fd=e.target.value;list();return}const n=e.target.dataset.n;if(n){D[n]=D[n]||{};D[n][e.target.dataset.f]=e.target.value;save();kpis();list()}});
+const tO=document.getElementById('tO'),tA=document.getElementById('tA');
+function show(a){av.classList.toggle('on',a);tA.setAttribute('aria-selected',a);tO.setAttribute('aria-selected',!a);try{history.replaceState(null,'',a?'#automations':location.pathname)}catch(e){}}
+tO.onclick=()=>show(false);tA.onclick=()=>show(true);
+all();if(location.hash==='#automations')show(true);
+}
+</script>
