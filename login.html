@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZoomMantra orchestrator · Log in</title><link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;min-height:100svh;display:grid;place-items:center;background:#fdf8f8;font:500 15px Urbanist,system-ui,sans-serif;color:#09090b;padding:16px;box-sizing:border-box}
+form{width:100%;max-width:340px;background:#fff;border-radius:22px;padding:30px 26px;box-shadow:0 10px 40px rgb(35 27 44/.1);display:grid;gap:14px;text-align:center}
+.lg{width:58px;height:58px;margin:0 auto}h1{margin:0;font-size:22px}p{margin:0;color:#62647a;font-size:13.5px}
+input{font:inherit;padding:12px 14px;border:1px solid #dcdde8;border-radius:12px;outline:none}input:focus{border-color:#7778ff;box-shadow:0 0 0 3px #7778ff33}
+button{font:600 15px Urbanist,system-ui,sans-serif;padding:12px;border:0;border-radius:12px;background:#7778ff;color:#fff;cursor:pointer}
+.err{color:#c0392b;font-size:13px;min-height:1em}
+</style></head><body>
+<form method="post" action="/api/login">
+<img class="lg" src="favicon.svg" alt=""><h1>ZoomMantra orchestrator</h1><p>Enter the team password to continue.</p>
+<input type="password" name="password" placeholder="Password" autocomplete="current-password" required autofocus aria-label="Password">
+<button type="submit">Log in</button><div class="err" id="e"></div>
+</form>
+<script>var q=new URLSearchParams(location.search).get('e');if(q)document.getElementById('e').textContent=q==='wait'?'Too many tries. Wait 10 minutes.':'Wrong password.';</script>
+</body></html>
